@@ -65,16 +65,24 @@ export function Navbar({
       }`}
     >
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 md:gap-8 px-4 sm:px-6 lg:px-8">
-        {/* Zone 1: Single-element brand wordmark */}
+        {/* Zone 1: Brand icon and wordmark */}
         <a
           href="#/browse"
           onClick={(e) => {
             e.preventDefault();
             handleNavClick('browse');
           }}
-          className="font-display text-2xl font-semibold tracking-tight text-[#F4F4F5] hover:text-[#E5A93B] transition-colors whitespace-nowrap shrink-0"
+          className="group inline-flex items-center gap-2.5 font-display text-2xl font-semibold leading-none tracking-tight text-[#F4F4F5] hover:text-[#E5A93B] transition-colors whitespace-nowrap shrink-0"
         >
-          Cinephile
+          <span className="inline-flex h-9 w-9 items-center justify-center overflow-hidden rounded-lg border border-[#E5A93B]/45 bg-[#0A0A0E] transition-colors group-hover:border-[#E5A93B] shrink-0">
+            <img
+              src="/favicon.ico"
+              alt=""
+              referrerPolicy="no-referrer"
+              className="h-full w-full scale-[1.2] object-cover"
+            />
+          </span>
+          <span>Cinephile</span>
         </a>
 
         {/* Zone 2: Concise single-line navigation links */}

@@ -61,12 +61,6 @@ interface BrowseViewProps {
   }) => void;
 }
 
-const FILTER_OPTIONS: {id: FilterType; label: string}[] = [
-  {id: 'all', label: 'All'},
-  {id: 'movie', label: 'Movies'},
-  {id: 'series', label: 'Series'},
-];
-
 export function BrowseView({
   mode,
   heroMovie,
@@ -146,31 +140,6 @@ export function BrowseView({
               </div>
 
               <div className="flex flex-wrap items-center gap-3">
-                {/* Interactive Type Segmented Control */}
-                <div
-                  role="group"
-                  aria-label="Filter by type"
-                  className="flex items-center gap-1 rounded-lg bg-[#101014] p-1 border border-white/[0.08]"
-                >
-                  {FILTER_OPTIONS.map((option) => {
-                    const active = filterType === option.id;
-                    return (
-                      <button
-                        key={option.id}
-                        type="button"
-                        onClick={() => onFilterTypeChange(option.id)}
-                        className={`h-8 rounded-md px-3 text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                          active
-                            ? 'bg-[#E5A93B] text-[#0A0907]'
-                            : 'text-[#A1A1AA] hover:text-[#F4F4F5] hover:bg-white/[0.05]'
-                        }`}
-                      >
-                        {option.label}
-                      </button>
-                    );
-                  })}
-                </div>
-
                 {/* Release Year filter */}
                 <div className="relative flex items-center">
                   <SlidersHorizontal
