@@ -87,13 +87,16 @@ export function ApiSetupNotice({onRetry, checking = false}: ApiSetupNoticeProps)
                 01. Recommended — Server proxy secret
               </h3>
               <p className="text-sm text-[#A1A1AA]">
-                Set <code className="font-mono-tabular text-[#E5A93B]">OMDB_API_KEY</code> in your
+                Set <code className="font-mono-tabular text-[#E5A93B]">OMDB_API_KEYS</code>{' '}
+                (comma-separated for automatic fallback) or a single{' '}
+                <code className="font-mono-tabular text-[#E5A93B]">OMDB_API_KEY</code> in your
                 environment secrets or <code className="font-mono-tabular text-[#F4F4F5]">.env</code> file.
-                The key stays on the server and enables shared in-memory caching on{' '}
+                Keys stay on the server and enable shared in-memory caching on{' '}
                 <code className="font-mono-tabular text-[#F4F4F5]">/api/omdb</code>.
               </p>
               <pre className="mt-1 overflow-x-auto rounded-lg bg-[#101014] border border-white/[0.08] p-3 font-mono-tabular text-xs text-[#E4E4E7]">
-{`OMDB_API_KEY="your_omdb_key_here"`}
+{`OMDB_API_KEYS="key1,key2,key3"
+OMDB_API_KEY="your_omdb_key_here"`}
               </pre>
             </div>
 

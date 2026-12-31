@@ -13,6 +13,7 @@ const MAX_CACHE_ENTRIES = 500;
 const SEARCH_CACHE_TTL_MS = 15 * 60 * 1000; // 15 minutes
 const DETAIL_CACHE_TTL_MS = 60 * 60 * 1000; // 1 hour
 const ERROR_CACHE_TTL_MS = 60 * 1000; // 1 minute
+const KEY_COOLDOWN_MS = 6 * 60 * 60 * 1000; // 6 hours
 
 interface CacheEntry {
   expiresAt: number;
@@ -21,6 +22,62 @@ interface CacheEntry {
 }
 
 const omdbCache = new Map<string, CacheEntry>();
+const keyCooldowns = new Map<string, number>();
+
+/**
+ * Parses and deduplicates server-side OMDb keys from OMDB_API_KEYS (comma-separated)
+ * and the single OMDB_API_KEY variable for full backward compatibility.
+ */
+function getConfiguredApiKeys(): string[] {
+  const keys = new Set<string>();
+
+  const multi = process.env.OMDB_API_KEYS;
+  if (typeof multi === 'string' && multi.trim().length > 0) {
+    for (const part of multi.split(',')) {
+      const trimmed = part.trim();
+      if (trimmed.length > 0) {
+        keys.add(trimmed);
+      }
+    }
+  }
+
+  const single = process.env.OMDB_API_KEY;
+  if (typeof single === 'string' && single.trim().length > 0) {
+    keys.add(single.trim());
+  }
+
+  return Array.from(keys);
+}
+
+function getAvailableApiKeys(allKeys: string[]): string[] {
+  const now = Date.now();
+  for (const [key, expiresAt] of keyCooldowns) {
+    if (expiresAt <= now) {
+      keyCooldowns.delete(key);
+    }
+  }
+  return allKeys.filter((key) => {
+    const cooldownUntil = keyCooldowns.get(key);
+    return !cooldownUntil || cooldownUntil <= now;
+  });
+}
+
+function isKeyExhaustedError(
+  status: number,
+  payload: {Response?: string; Error?: string} | null
+): boolean {
+  if (status === 401 || status === 429) {
+    return true;
+  }
+  if (payload?.Response === 'False' && typeof payload.Error === 'string') {
+    const message = payload.Error.toLowerCase();
+    return (
+      message.includes('request limit reached') ||
+      message.includes('invalid api key')
+    );
+  }
+  return false;
+}
 
 function pruneCache() {
   const now = Date.now();
@@ -42,7 +99,7 @@ function getQueryString(value: unknown): string | null {
   return trimmed.length > 0 ? trimmed : null;
 }
 
-function buildOmdbUrl(query: Request['query'], apiKey: string): {url: URL; cacheKey: string; isDetail: boolean} | {error: string} {
+function buildOmdbParams(query: Request['query']): {params: URLSearchParams; cacheKey: string; isDetail: boolean} | {error: string} {
   const params = new URLSearchParams();
 
   const searchTerm = getQueryString(query.s);
@@ -127,13 +184,9 @@ function buildOmdbUrl(query: Request['query'], apiKey: string): {url: URL; cache
   }
 
   const cacheKey = params.toString();
-  params.set('apikey', apiKey);
-
-  const url = new URL(OMDB_BASE_URL);
-  url.search = params.toString();
 
   return {
-    url,
+    params,
     cacheKey,
     isDetail: Boolean(imdbId || titleQuery || seasonParam),
   };
@@ -144,17 +197,20 @@ async function startServer() {
   app.disable('x-powered-by');
 
   app.get('/api/config', (_req: Request, res: Response) => {
-    const serverOmdbConfigured = Boolean(process.env.OMDB_API_KEY?.trim());
+    const allKeys = getConfiguredApiKeys();
+    const availableKeys = getAvailableApiKeys(allKeys);
     res.setHeader('Cache-Control', 'no-store');
     res.json({
-      serverOmdbConfigured,
+      serverOmdbConfigured: allKeys.length > 0,
+      keyCount: allKeys.length,
+      availableKeyCount: availableKeys.length,
       cacheEntries: omdbCache.size,
     });
   });
 
   app.get('/api/omdb', async (req: Request, res: Response) => {
-    const apiKey = process.env.OMDB_API_KEY?.trim();
-    if (!apiKey) {
+    const allKeys = getConfiguredApiKeys();
+    if (allKeys.length === 0) {
       res.status(503).json({
         Response: 'False',
         Error: 'OMDB_API_KEY_NOT_CONFIGURED',
@@ -162,7 +218,7 @@ async function startServer() {
       return;
     }
 
-    const built = buildOmdbUrl(req.query, apiKey);
+    const built = buildOmdbParams(req.query);
     if ('error' in built) {
       res.status(400).json({
         Response: 'False',
@@ -178,51 +234,99 @@ async function startServer() {
       return;
     }
 
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 8000);
-
-    try {
-      const upstream = await fetch(built.url.toString(), {
-        signal: controller.signal,
-        headers: {Accept: 'application/json'},
+    const availableKeys = getAvailableApiKeys(allKeys);
+    if (availableKeys.length === 0) {
+      res.status(429).json({
+        Response: 'False',
+        Error:
+          'All configured OMDb API keys have reached their daily limit or are temporarily unavailable. Please try again later.',
       });
+      return;
+    }
 
-      const payload = (await upstream.json()) as {Response?: string; Error?: string};
+    let exhaustedCount = 0;
 
-      if (!upstream.ok) {
+    for (const apiKey of availableKeys) {
+      const requestParams = new URLSearchParams(built.params);
+      requestParams.set('apikey', apiKey);
+      const url = new URL(OMDB_BASE_URL);
+      url.search = requestParams.toString();
+
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 8000);
+
+      try {
+        const upstream = await fetch(url.toString(), {
+          signal: controller.signal,
+          headers: {Accept: 'application/json'},
+        });
+
+        let payload: {Response?: string; Error?: string} | null = null;
+        try {
+          payload = (await upstream.json()) as {Response?: string; Error?: string};
+        } catch {
+          payload = null;
+        }
+
+        if (isKeyExhaustedError(upstream.status, payload)) {
+          keyCooldowns.set(apiKey, Date.now() + KEY_COOLDOWN_MS);
+          exhaustedCount += 1;
+          continue;
+        }
+
+        if (!upstream.ok) {
+          res.setHeader('X-Cache', 'MISS');
+          res.status(upstream.status).json({
+            Response: 'False',
+            Error: payload?.Error || `OMDb request failed with status ${upstream.status}.`,
+          });
+          return;
+        }
+
+        const safePayload = payload ?? {Response: 'False', Error: 'Invalid response from OMDb.'};
+
+        pruneCache();
+        const ttl =
+          safePayload.Response === 'False'
+            ? ERROR_CACHE_TTL_MS
+            : built.isDetail
+              ? DETAIL_CACHE_TTL_MS
+              : SEARCH_CACHE_TTL_MS;
+
+        omdbCache.set(built.cacheKey, {
+          expiresAt: Date.now() + ttl,
+          status: 200,
+          payload: safePayload,
+        });
+
         res.setHeader('X-Cache', 'MISS');
-        res.status(upstream.status).json({
+        res.status(200).json(safePayload);
+        return;
+      } catch (error) {
+        const isAbort = error instanceof Error && error.name === 'AbortError';
+        res.status(502).json({
           Response: 'False',
-          Error: payload?.Error || `OMDb request failed with status ${upstream.status}.`,
+          Error: isAbort ? 'OMDb request timed out. Please try again.' : 'Unable to reach OMDb API.',
         });
         return;
+      } finally {
+        clearTimeout(timeout);
       }
-
-      pruneCache();
-      const ttl =
-        payload?.Response === 'False'
-          ? ERROR_CACHE_TTL_MS
-          : built.isDetail
-            ? DETAIL_CACHE_TTL_MS
-            : SEARCH_CACHE_TTL_MS;
-
-      omdbCache.set(built.cacheKey, {
-        expiresAt: Date.now() + ttl,
-        status: 200,
-        payload,
-      });
-
-      res.setHeader('X-Cache', 'MISS');
-      res.status(200).json(payload);
-    } catch (error) {
-      const isAbort = error instanceof Error && error.name === 'AbortError';
-      res.status(502).json({
-        Response: 'False',
-        Error: isAbort ? 'OMDb request timed out. Please try again.' : 'Unable to reach OMDb API.',
-      });
-    } finally {
-      clearTimeout(timeout);
     }
+
+    if (exhaustedCount > 0) {
+      res.status(429).json({
+        Response: 'False',
+        Error:
+          'All configured OMDb API keys have reached their daily limit or are temporarily unavailable. Please try again later.',
+      });
+      return;
+    }
+
+    res.status(502).json({
+      Response: 'False',
+      Error: 'Unable to complete OMDb request.',
+    });
   });
 
   const isProd = process.env.NODE_ENV === 'production';
