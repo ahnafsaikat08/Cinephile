@@ -83,7 +83,7 @@ export function VideoPlayer({embedUrl, title, subtitle, onClose}: VideoPlayerPro
             className="pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center gap-2.5 bg-[#0A0A0E] text-center px-6"
           >
             <Loader2 className="h-6 w-6 animate-spin text-[#E5A93B]" aria-hidden="true" />
-            <p className="text-sm font-medium text-[#F4F4F5]">Loading embedded player...</p>
+            <p className="text-sm font-medium text-[#F4F4F5]">Loading player...</p>
             <p className="text-xs text-[#A1A1AA] max-w-md">
               External streams can take a few seconds to initialize.
             </p>
