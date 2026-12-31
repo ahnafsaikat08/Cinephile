@@ -1,0 +1,6 @@
+{
+  "name": "Cinephile",
+  "description": "A cinematic dark-themed movie and TV series discovery and streaming web application powered by OMDb.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
