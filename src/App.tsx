@@ -2,6 +2,7 @@ import {useCallback, useEffect, useRef, useState} from 'react';
 import {ApiSetupNotice} from './components/ApiSetupNotice';
 import {BrowseView} from './components/BrowseView';
 import {DetailView} from './components/DetailView';
+import {DevToolsGuard} from './components/DevToolsGuard';
 import {Navbar} from './components/Navbar';
 import {WatchlistView} from './components/WatchlistView';
 import {FEATURED_MOVIE_IDS, FEATURED_SERIES_IDS} from './lib/catalog';
@@ -370,7 +371,8 @@ export default function App() {
     route.view === 'movies' || route.view === 'series' ? route.view : 'browse';
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#070709] text-[#F4F4F5]">
+    <DevToolsGuard>
+      <div className="min-h-screen flex flex-col bg-[#070709] text-[#F4F4F5]">
       <Navbar
         activeView={route.view}
         watchlistCount={watchlist.length}
@@ -501,6 +503,7 @@ export default function App() {
           {toast}
         </div>
       )}
-    </div>
+      </div>
+    </DevToolsGuard>
   );
 }

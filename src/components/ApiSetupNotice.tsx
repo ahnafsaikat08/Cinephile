@@ -99,16 +99,16 @@ export function ApiSetupNotice({onRetry, checking = false}: ApiSetupNoticeProps)
 
             <div className="py-5 flex flex-col gap-2">
               <h3 className="text-sm font-semibold text-[#F4F4F5]">
-                02. Optional — Client-side fallback key
+                02. Optional — Default Hero feature
               </h3>
               <p className="text-sm text-[#A1A1AA]">
-                If no server key is present, Cinephile automatically falls back to{' '}
-                <code className="font-mono-tabular text-[#E5A93B]">VITE_OMDB_API_KEY</code> in your{' '}
-                <code className="font-mono-tabular text-[#F4F4F5]">.env</code> file (read inside{' '}
-                <code className="font-mono-tabular text-[#F4F4F5]">src/lib/omdb.ts</code>).
+                Set <code className="font-mono-tabular text-[#E5A93B]">VITE_HERO_IMDB_ID</code> in your{' '}
+                <code className="font-mono-tabular text-[#F4F4F5]">.env</code> file to choose which
+                IMDb title appears first in the Home Hero Banner (read inside{' '}
+                <code className="font-mono-tabular text-[#F4F4F5]">src/lib/catalog.ts</code>).
               </p>
               <pre className="mt-1 overflow-x-auto rounded-lg bg-[#101014] border border-white/[0.08] p-3 font-mono-tabular text-xs text-[#E4E4E7]">
-{`VITE_OMDB_API_KEY="your_omdb_key_here"`}
+{`VITE_HERO_IMDB_ID="tt15239678"`}
               </pre>
             </div>
           </div>
