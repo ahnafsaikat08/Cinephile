@@ -8,7 +8,7 @@ import type {
 
 /**
  * Optional client-side OMDb API key fallback.
- * Recommended setup: add OMDB_API_KEY in server environment / .env so requests go through /api/omdb.
+ * Recommended setup: add OMDB_API_KEYS in server environment / .env so requests go through /api/omdb.
  * Fallback setup: add VITE_OMDB_API_KEY in .env (or configure your key here for local-only testing).
  */
 const CLIENT_OMDB_API_KEY = String(import.meta.env.VITE_OMDB_API_KEY ?? '').trim();

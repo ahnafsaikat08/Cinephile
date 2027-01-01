@@ -3,16 +3,51 @@
  * while conserving the OMDb free-tier limit (1,000 requests/day).
  * Results are cached both in localStorage (24h TTL) and on the server proxy (1h TTL).
  */
-const DEFAULT_HERO_ID = (import.meta.env.VITE_HERO_IMDB_ID as string)?.trim();
+const IMDB_ID_PATTERN = /^tt\d+$/;
 
-export const FEATURED_MOVIE_IDS = [
-  DEFAULT_HERO_ID, // (default Hero feature)
+function parseHeroImdbIds(multiRaw?: string): string[] {
+  const unique = new Set<string>();
+
+  if (typeof multiRaw === 'string' && multiRaw.trim().length > 0) {
+    for (const part of multiRaw.split(',')) {
+      const id = part.trim();
+      if (IMDB_ID_PATTERN.test(id)) {
+        unique.add(id);
+      }
+    }
+  }
+
+  return Array.from(unique);
+}
+
+const DEFAULT_MOVIE_IDS = [
+  'tt15239678', // Dune: Part Two
   'tt15398776', // Oppenheimer
   'tt1856101',  // Blade Runner 2049
   'tt6751668',  // Parasite
   'tt0816692',  // Interstellar
   'tt1375666',  // Inception
 ] as const;
+
+const CONFIGURED_HERO_IDS = parseHeroImdbIds(
+  import.meta.env.VITE_HERO_IMDB_IDS as string | undefined
+);
+
+/**
+ * Ordered list of IMDb IDs shown in the Hero Carousel.
+ * Uses VITE_HERO_IMDB_IDS (comma-separated), falling back to the top 4 curated featured movies.
+ */
+export const HERO_IMDB_IDS: readonly string[] =
+  CONFIGURED_HERO_IDS.length > 0
+    ? CONFIGURED_HERO_IDS
+    : DEFAULT_MOVIE_IDS.slice(0, 4);
+
+export const FEATURED_MOVIE_IDS: readonly string[] = Array.from(
+  new Set([
+    ...(CONFIGURED_HERO_IDS.length > 0 ? CONFIGURED_HERO_IDS.slice(0, 1) : []),
+    ...DEFAULT_MOVIE_IDS,
+  ])
+).slice(0, 6);
 
 export const FEATURED_SERIES_IDS = [
   'tt0903747',  // Breaking Bad

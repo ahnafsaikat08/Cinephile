@@ -25,8 +25,7 @@ const omdbCache = new Map<string, CacheEntry>();
 const keyCooldowns = new Map<string, number>();
 
 /**
- * Parses and deduplicates server-side OMDb keys from OMDB_API_KEYS (comma-separated)
- * and the single OMDB_API_KEY variable for full backward compatibility.
+ * Parses and deduplicates server-side OMDb keys from OMDB_API_KEYS (comma-separated).
  */
 function getConfiguredApiKeys(): string[] {
   const keys = new Set<string>();
@@ -39,11 +38,6 @@ function getConfiguredApiKeys(): string[] {
         keys.add(trimmed);
       }
     }
-  }
-
-  const single = process.env.OMDB_API_KEY;
-  if (typeof single === 'string' && single.trim().length > 0) {
-    keys.add(single.trim());
   }
 
   return Array.from(keys);

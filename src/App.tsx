@@ -5,7 +5,7 @@ import {DetailView} from './components/DetailView';
 import {DevToolsGuard} from './components/DevToolsGuard';
 import {Navbar} from './components/Navbar';
 import {WatchlistView} from './components/WatchlistView';
-import {FEATURED_MOVIE_IDS, FEATURED_SERIES_IDS} from './lib/catalog';
+import {FEATURED_MOVIE_IDS, FEATURED_SERIES_IDS, HERO_IMDB_IDS} from './lib/catalog';
 import {useContinueWatching, useDebouncedValue, useWatchlist} from './lib/hooks';
 import {isValidImdbId} from './lib/media';
 import {
@@ -57,9 +57,10 @@ export default function App() {
   const [apiStatus, setApiStatus] = useState<'checking' | 'ready' | 'missing'>('checking');
   const [configRetryNonce, setConfigRetryNonce] = useState(0);
 
-  // Curated Home shelves (12 seed titles total, heavily cached)
+  // Curated Home shelves (12 seed titles total, heavily cached) + any extra Hero IDs
   const [curatedMovies, setCuratedMovies] = useState<OmdbDetail[]>([]);
   const [curatedSeries, setCuratedSeries] = useState<OmdbDetail[]>([]);
+  const [extraHeroTitles, setExtraHeroTitles] = useState<OmdbDetail[]>([]);
   const [curatedLoading, setCuratedLoading] = useState(false);
   const [curatedError, setCuratedError] = useState<string | null>(null);
   const [curatedNonce, setCuratedNonce] = useState(0);
@@ -161,15 +162,22 @@ export default function App() {
     setCuratedLoading(true);
     setCuratedError(null);
 
+    const curatedIdSet = new Set<string>([...FEATURED_MOVIE_IDS, ...FEATURED_SERIES_IDS]);
+    const extraHeroIds = HERO_IMDB_IDS.filter((id) => !curatedIdSet.has(id));
+
     Promise.all([
       loadCuratedTitles(FEATURED_MOVIE_IDS, controller.signal),
       loadCuratedTitles(FEATURED_SERIES_IDS, controller.signal),
+      extraHeroIds.length > 0
+        ? loadCuratedTitles(extraHeroIds, controller.signal)
+        : Promise.resolve<OmdbDetail[]>([]),
     ])
-      .then(([movies, series]) => {
+      .then(([movies, series, extraHeroes]) => {
         if (controller.signal.aborted) return;
         setCuratedMovies(movies);
         setCuratedSeries(series);
-        if (movies.length === 0 && series.length === 0) {
+        setExtraHeroTitles(extraHeroes);
+        if (movies.length === 0 && series.length === 0 && extraHeroes.length === 0) {
           setCuratedError('Could not load featured titles from OMDb. Verify your API key and try again.');
         }
       })
@@ -366,7 +374,17 @@ export default function App() {
     setApiStatus('missing');
   }, []);
 
-  const heroMovie = curatedMovies[0] ?? curatedSeries[0] ?? null;
+  const titleLookup = new Map<string, OmdbDetail>();
+  for (const item of [...curatedMovies, ...curatedSeries, ...extraHeroTitles]) {
+    if (!titleLookup.has(item.imdbID)) {
+      titleLookup.set(item.imdbID, item);
+    }
+  }
+  const orderedHeroMovies = HERO_IMDB_IDS.map((id) => titleLookup.get(id)).filter(
+    (item): item is OmdbDetail => Boolean(item)
+  );
+  const heroMovies =
+    orderedHeroMovies.length > 0 ? orderedHeroMovies : curatedMovies.slice(0, 4);
   const activeBrowseMode: 'browse' | 'movies' | 'series' =
     route.view === 'movies' || route.view === 'series' ? route.view : 'browse';
 
@@ -418,7 +436,7 @@ export default function App() {
         ) : (
           <BrowseView
             mode={activeBrowseMode}
-            heroMovie={heroMovie}
+            heroMovies={heroMovies}
             curatedMovies={curatedMovies}
             curatedSeries={curatedSeries}
             curatedLoading={apiStatus === 'checking' || curatedLoading}

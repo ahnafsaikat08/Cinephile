@@ -84,34 +84,33 @@ export function ApiSetupNotice({onRetry, checking = false}: ApiSetupNoticeProps)
           <div className="flex flex-col divide-y divide-white/[0.08] border-y border-white/[0.08]">
             <div className="py-5 flex flex-col gap-2">
               <h3 className="text-sm font-semibold text-[#F4F4F5]">
-                01. Recommended — Server proxy secret
+                01. Recommended — Server proxy secrets
               </h3>
               <p className="text-sm text-[#A1A1AA]">
                 Set <code className="font-mono-tabular text-[#E5A93B]">OMDB_API_KEYS</code>{' '}
-                (comma-separated for automatic fallback) or a single{' '}
-                <code className="font-mono-tabular text-[#E5A93B]">OMDB_API_KEY</code> in your
-                environment secrets or <code className="font-mono-tabular text-[#F4F4F5]">.env</code> file.
-                Keys stay on the server and enable shared in-memory caching on{' '}
+                (comma-separated for automatic fallback) in your environment secrets or{' '}
+                <code className="font-mono-tabular text-[#F4F4F5]">.env</code> file. Keys stay on
+                the server and enable shared in-memory caching on{' '}
                 <code className="font-mono-tabular text-[#F4F4F5]">/api/omdb</code>.
               </p>
               <pre className="mt-1 overflow-x-auto rounded-lg bg-[#101014] border border-white/[0.08] p-3 font-mono-tabular text-xs text-[#E4E4E7]">
-{`OMDB_API_KEYS="key1,key2,key3"
-OMDB_API_KEY="your_omdb_key_here"`}
+{`OMDB_API_KEYS="key1,key2,key3"`}
               </pre>
             </div>
 
             <div className="py-5 flex flex-col gap-2">
               <h3 className="text-sm font-semibold text-[#F4F4F5]">
-                02. Optional — Default Hero feature
+                02. Optional — Hero Carousel titles
               </h3>
               <p className="text-sm text-[#A1A1AA]">
-                Set <code className="font-mono-tabular text-[#E5A93B]">VITE_HERO_IMDB_ID</code> in your{' '}
-                <code className="font-mono-tabular text-[#F4F4F5]">.env</code> file to choose which
-                IMDb title appears first in the Home Hero Banner (read inside{' '}
+                Set <code className="font-mono-tabular text-[#E5A93B]">VITE_HERO_IMDB_IDS</code>{' '}
+                (comma-separated) in your{' '}
+                <code className="font-mono-tabular text-[#F4F4F5]">.env</code> file to configure the
+                auto-sliding Home Hero Carousel (read inside{' '}
                 <code className="font-mono-tabular text-[#F4F4F5]">src/lib/catalog.ts</code>).
               </p>
               <pre className="mt-1 overflow-x-auto rounded-lg bg-[#101014] border border-white/[0.08] p-3 font-mono-tabular text-xs text-[#E4E4E7]">
-{`VITE_HERO_IMDB_ID="tt15239678"`}
+{`VITE_HERO_IMDB_IDS="tt21357150,tt15398776,tt0816692"`}
               </pre>
             </div>
           </div>

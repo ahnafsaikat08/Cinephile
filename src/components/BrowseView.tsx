@@ -22,7 +22,7 @@ import {MovieCard, MovieCardSkeleton} from './MovieCard';
 
 interface BrowseViewProps {
   mode: 'browse' | 'movies' | 'series';
-  heroMovie: OmdbDetail | null;
+  heroMovies: OmdbDetail[];
   curatedMovies: OmdbDetail[];
   curatedSeries: OmdbDetail[];
   curatedLoading: boolean;
@@ -63,7 +63,7 @@ interface BrowseViewProps {
 
 export function BrowseView({
   mode,
-  heroMovie,
+  heroMovies,
   curatedMovies,
   curatedSeries,
   curatedLoading,
@@ -97,12 +97,12 @@ export function BrowseView({
 
   return (
     <div className="flex flex-col pb-20">
-      {/* Hero Banner on Home Browse (hidden during active search) */}
+      {/* Hero Carousel on Home Browse (hidden during active search) */}
       {!isSearching && mode === 'browse' && (
         <HeroBanner
-          movie={heroMovie}
+          movies={heroMovies}
           loading={curatedLoading}
-          inWatchlist={heroMovie ? isInWatchlist(heroMovie.imdbID) : false}
+          isInWatchlist={isInWatchlist}
           onWatch={(id) => onOpenDetail(id, true)}
           onOpenDetail={(id) => onOpenDetail(id, false)}
           onToggleWatchlist={(movie) =>

@@ -18,7 +18,7 @@
 - ❤️ **Watchlist & Continue Watching** — Client-side persistence via `localStorage` for saving favorites (with type filtering) and resuming movies or the last watched TV episode.
 - 🖼️ **Smart Poster Upgrades & Fallbacks** — Attempts to upgrade OMDb's default `SX300` poster URLs to `SX1000`, falling back gracefully to the original URL and finally custom cinema artwork when unavailable.
 - ⚡ **Quota-Friendly Caching** — Dual-layer caching (server in-memory TTL cache + bounded browser `localStorage` cache) plus a lean 12-title initial seed list to conserve OMDb's 1,000 daily free-tier requests.
-- 🔑 **OMDb API Key Rotation & Fallback** — Supports comma-separated `OMDB_API_KEYS` (merged & deduplicated with single `OMDB_API_KEY` for backward compatibility) in `/api/omdb`. Exhausted or invalid keys enter a 6-hour cooldown and seamlessly fail over to the next available key, returning a clean `429` if all keys are spent without ever exposing key values.
+- 🔑 **OMDb API Key Rotation & Fallback** — Supports comma-separated `OMDB_API_KEYS` in `/api/omdb`. Exhausted or invalid keys enter a 6-hour cooldown and seamlessly fail over to the next available key, returning a clean `429` if all keys are spent without ever exposing key values.
 - 🛡️ **DevTools Deterrent Guard (`DevToolsGuard`)** — Blocks common DevTools/View Source shortcuts (`F12`, `Ctrl+Shift+I/J/C`, `Ctrl+U`, `Cmd+Option+I/J/C`) and right-click context menus, with mobile- and iframe-safe desktop checks that unmount any active player and display a full-screen Cinephile lockout overlay with a verified **Reload Page** button.
 - 🌐 **Social Share Metadata** — Pre-configured Open Graph and Twitter Card meta tags with a `1200×630` preview banner (`public/og-image.png`).
 
