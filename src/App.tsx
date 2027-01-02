@@ -3,6 +3,7 @@ import {ApiSetupNotice} from './components/ApiSetupNotice';
 import {BrowseView} from './components/BrowseView';
 import {DetailView} from './components/DetailView';
 import {DevToolsGuard} from './components/DevToolsGuard';
+import {Footer} from './components/Footer';
 import {Navbar} from './components/Navbar';
 import {WatchlistView} from './components/WatchlistView';
 import {FEATURED_MOVIE_IDS, FEATURED_SERIES_IDS, HERO_IMDB_IDS} from './lib/catalog';
@@ -473,43 +474,7 @@ export default function App() {
         )}
       </main>
 
-      <footer className="border-t border-white/[0.06] bg-[#070709]">
-        <div className="mx-auto flex max-w-7xl flex-col sm:flex-row items-center justify-between gap-4 px-4 sm:px-6 lg:px-8 py-8 text-xs text-[#71717A]">
-          <div className="flex items-center gap-3">
-            <span className="font-display text-sm text-[#F4F4F5]">Cinephile</span>
-          </div>
-          <div className="flex items-center gap-6">
-            <button
-              type="button"
-              onClick={() => handleNavTab('browse')}
-              className="hover:text-[#F4F4F5] transition-colors cursor-pointer"
-            >
-              Browse
-            </button>
-            <button
-              type="button"
-              onClick={() => handleNavTab('movies')}
-              className="hover:text-[#F4F4F5] transition-colors cursor-pointer"
-            >
-              Movies
-            </button>
-            <button
-              type="button"
-              onClick={() => handleNavTab('series')}
-              className="hover:text-[#F4F4F5] transition-colors cursor-pointer"
-            >
-              Series
-            </button>
-            <button
-              type="button"
-              onClick={() => handleNavTab('watchlist')}
-              className="hover:text-[#F4F4F5] transition-colors cursor-pointer"
-            >
-              Watchlist
-            </button>
-          </div>
-        </div>
-      </footer>
+      <Footer onNavigate={handleNavTab} />
 
       {/* Subtle toast feedback */}
       {toast && (
